@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevBlog CMS - Modern Blogging Platform</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #fafafa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d3436;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .logo span { 
+            background: linear-gradient(135deg, #10b981, #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #636e72;
+            font-weight: 500;
+            transition: 0.3s;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .nav-link:hover { color: #10b981; }
+
+        .hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+            color: white;
+            padding: 6rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+        }
+
+        .featured-post {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 4rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .featured-image {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: white;
+        }
+
+        .featured-content {
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .post-category {
+            display: inline-block;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 0.375rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-family: 'Arial', sans-serif;
+            box-shadow: 0 4px 10px rgba(16,185,129,0.3);
+        }
+
+        .post-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #2d3436;
+            line-height: 1.2;
+        }
+
+        .post-meta {
+            color: #636e72;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1.5rem;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .post-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .post-excerpt {
+            color: #636e72;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .read-more {
+            display: inline-block;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 0.875rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            font-family: 'Arial', sans-serif;
+            box-shadow: 0 4px 15px rgba(16,185,129,0.3);
+        }
+
+        .read-more:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #2d3436;
+            text-align: center;
+        }
+
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .post-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .post-image {
+            height: 220px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            color: white;
+        }
+
+        .post-content {
+            padding: 1.5rem;
+        }
+
+        .post-card .post-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .post-card .post-excerpt {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #2d3436;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            padding: 0.5rem 1rem;
+            background: #f5f6fa;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            color: #636e72;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .tag:hover {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .popular-post {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f5f6fa;
+        }
+
+        .popular-post:last-child {
+            border-bottom: none;
+        }
+
+        .popular-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .popular-content h4 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: #2d3436;
+        }
+
+        .popular-content p {
+            font-size: 0.875rem;
+            color: #636e72;
+            font-family: 'Arial', sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            .featured-post {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .posts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">Dev<span>Blog</span></div>
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link">Home</a></li>
+                <li><a href="#" class="nav-link">Technology</a></li>
+                <li><a href="#" class="nav-link">Design</a></li>
+                <li><a href="#" class="nav-link">Career</a></li>
+                <li><a href="#" class="nav-link">About</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Welcome to DevBlog</h1>
+        <p>Insights, tutorials, and stories about web development, design, and technology</p>
+    </section>
+
+    <div class="container">
+        <!-- Featured Post -->
+        <div class="featured-post">
+            <div class="featured-image">
+                <i class="fas fa-code"></i>
+            </div>
+            <div class="featured-content">
+                <span class="post-category">Featured</span>
+                <h2 class="post-title">The Future of Web Development in 2026</h2>
+                <div class="post-meta">
+                    <span><i class="far fa-calendar"></i> Jan 2, 2026</span>
+                    <span><i class="far fa-user"></i> Alex Morgan</span>
+                    <span><i class="far fa-clock"></i> 8 min read</span>
+                </div>
+                <p class="post-excerpt">
+                    Exploring the latest trends, technologies, and best practices that are shaping the 
+                    future of web development. From AI-powered tools to next-gen frameworks...
+                </p>
+                <a href="#" class="read-more">Read More <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <!-- Recent Posts -->
+        <h2 class="section-title">Recent Articles</h2>
+        <div class="posts-grid">
+            <div class="post-card">
+                <div class="post-image">
+                    <i class="fab fa-react"></i>
+                </div>
+                <div class="post-content">
+                    <span class="post-category">React</span>
+                    <h3 class="post-title">Mastering React Hooks in 2026</h3>
+                    <div class="post-meta">
+                        <span><i class="far fa-calendar"></i> Jan 1, 2026</span>
+                        <span><i class="far fa-clock"></i> 6 min</span>
+                    </div>
+                    <p class="post-excerpt">
+                        A comprehensive guide to React Hooks, custom hooks, and performance optimization 
+                        techniques for modern React applications.
+                    </p>
+                    <a href="#" class="read-more">Read More</a>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-image">
+                    <i class="fas fa-palette"></i>
+                </div>
+                <div class="post-content">
+                    <span class="post-category">Design</span>
+                    <h3 class="post-title">Modern UI/UX Design Principles</h3>
+                    <div class="post-meta">
+                        <span><i class="far fa-calendar"></i> Dec 30, 2025</span>
+                        <span><i class="far fa-clock"></i> 5 min</span>
+                    </div>
+                    <p class="post-excerpt">
+                        Learn the fundamental principles of creating beautiful, user-friendly interfaces 
+                        that users love.
+                    </p>
+                    <a href="#" class="read-more">Read More</a>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-image">
+                    <i class="fab fa-node-js"></i>
+                </div>
+                <div class="post-content">
+                    <span class="post-category">Backend</span>
+                    <h3 class="post-title">Building REST APIs with Node.js</h3>
+                    <div class="post-meta">
+                        <span><i class="far fa-calendar"></i> Dec 28, 2025</span>
+                        <span><i class="far fa-clock"></i> 10 min</span>
+                    </div>
+                    <p class="post-excerpt">
+                        Step-by-step tutorial on creating scalable REST APIs using Node.js, Express, 
+                        and MongoDB.
+                    </p>
+                    <a href="#" class="read-more">Read More</a>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-image">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <div class="post-content">
+                    <span class="post-category">Mobile</span>
+                    <h3 class="post-title">Responsive Design Best Practices</h3>
+                    <div class="post-meta">
+                        <span><i class="far fa-calendar"></i> Dec 26, 2025</span>
+                        <span><i class="far fa-clock"></i> 7 min</span>
+                    </div>
+                    <p class="post-excerpt">
+                        Essential techniques for creating websites that look great on every device, 
+                        from mobile to desktop.
+                    </p>
+                    <a href="#" class="read-more">Read More</a>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-image">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="post-content">
+                    <span class="post-category">Security</span>
+                    <h3 class="post-title">Web Security Essentials</h3>
+                    <div class="post-meta">
+                        <span><i class="far fa-calendar"></i> Dec 24, 2025</span>
+                        <span><i class="far fa-clock"></i> 9 min</span>
+                    </div>
+                    <p class="post-excerpt">
+                        Protect your web applications from common vulnerabilities and security threats 
+                        with these proven strategies.
+                    </p>
+                    <a href="#" class="read-more">Read More</a>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-image">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <div class="post-content">
+                    <span class="post-category">Performance</span>
+                    <h3 class="post-title">Optimizing Website Performance</h3>
+                    <div class="post-meta">
+                        <span><i class="far fa-calendar"></i> Dec 22, 2025</span>
+                        <span><i class="far fa-clock"></i> 8 min</span>
+                    </div>
+                    <p class="post-excerpt">
+                        Boost your website's speed and performance with these optimization techniques 
+                        and best practices.
+                    </p>
+                    <a href="#" class="read-more">Read More</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="content-wrapper">
+            <div></div>
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <h3>Popular Tags</h3>
+                    <div class="tag-cloud">
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">React</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">Node.js</span>
+                        <span class="tag">Design</span>
+                        <span class="tag">Tutorial</span>
+                        <span class="tag">WebDev</span>
+                        <span class="tag">Frontend</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Popular Posts</h3>
+                    <div class="popular-post">
+                        <div class="popular-image">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="popular-content">
+                            <h4>10 JavaScript Tips</h4>
+                            <p>5 min read • 2.4k views</p>
+                        </div>
+                    </div>
+                    <div class="popular-post">
+                        <div class="popular-image">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="popular-content">
+                            <h4>CSS Grid Layouts</h4>
+                            <p>7 min read • 1.8k views</p>
+                        </div>
+                    </div>
+                    <div class="popular-post">
+                        <div class="popular-image">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="popular-content">
+                            <h4>Career in Tech</h4>
+                            <p>6 min read • 1.5k views</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

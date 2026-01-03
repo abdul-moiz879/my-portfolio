@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectHub - Social Networking Platform</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
+            background-attachment: fixed;
+            color: #1c1e21;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.25);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 0;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+        }
+
+        .nav-search {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 2rem;
+        }
+
+        .nav-search input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 3rem;
+            background: rgba(255, 255, 255, 0.2);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            font-size: 0.95rem;
+            color: #fff;
+        }
+
+        .nav-search input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e4e6eb;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #050505;
+            position: relative;
+        }
+
+        .nav-btn:hover {
+            background: #d8dadf;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #f02849;
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .icon-video { color: #f3425f; }
+        .icon-images { color: #45bd62; }
+        .icon-smile { color: #f7b928; }
+        .icon-like { color: #1877f2; }
+        .icon-heart { color: #f3425f; }
+        .post-menu-btn {
+            width: 36px;
+            height: 36px;
+        }
+        .profile-relative {
+            position: relative;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            gap: 2rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-section {
+            background: rgba(255, 255, 255, 0.25);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .sidebar-item i {
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            width: 30px;
+        }
+
+        .feed {
+            max-width: 680px;
+        }
+
+        .create-post {
+            background: rgba(255, 255, 255, 0.25);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .create-post-input {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+        }
+
+        .create-post-input input {
+            flex: 1;
+            padding: 0.875rem 1.25rem;
+            background: #f0f2f5;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+        }
+
+        .create-post-actions {
+            display: flex;
+            gap: 0.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e4e6eb;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 0.75rem;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: #65676b;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #f0f2f5;
+        }
+
+        .post-card {
+            background: rgba(255, 255, 255, 0.25);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .post-header {
+            padding: 1.5rem 1.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .post-author {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .post-author-info h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .post-time {
+            font-size: 0.85rem;
+            color: #65676b;
+        }
+
+        .post-content {
+            padding: 0 1.5rem 1rem;
+            line-height: 1.6;
+        }
+
+        .post-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: white;
+        }
+
+        .post-stats {
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #65676b;
+            border-bottom: 1px solid #e4e6eb;
+        }
+
+        .post-actions {
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .post-action-btn {
+            flex: 1;
+            padding: 0.625rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: #65676b;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .post-action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .post-action-btn.liked {
+            color: #ec4899;
+        }
+
+        .stories-container {
+            background: rgba(255, 255, 255, 0.25);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            overflow-x: auto;
+        }
+
+        .stories {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .story {
+            min-width: 110px;
+            height: 180px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-end;
+            padding: 0.75rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+        }
+
+        .story-avatar {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #a855f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .contacts {
+            background: rgba(255, 255, 255, 0.25);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .contacts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: #65676b;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .contact-item:hover {
+            background: #f0f2f5;
+        }
+
+        .online-badge {
+            width: 10px;
+            height: 10px;
+            background: #31a24c;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            border: 2px solid white;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar, .contacts {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-globe"></i> ConnectHub
+            </div>
+            <div class="nav-search">
+                <input type="text" placeholder="Search ConnectHub">
+            </div>
+            <div class="nav-icons">
+                <button class="nav-btn" title="Home">
+                    <i class="fas fa-home"></i>
+                </button>
+                <button class="nav-btn" title="Friends">
+                    <i class="fas fa-users"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                <button class="nav-btn" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">5</span>
+                </button>
+                <button class="nav-btn" title="Messages">
+                    <i class="fas fa-envelope"></i>
+                    <span class="notification-badge">2</span>
+                </button>
+                <button class="nav-btn" title="Profile">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-item">
+                    <i class="fas fa-user"></i>
+                    <span>My Profile</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>Friends</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>Groups</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-bookmark"></i>
+                    <span>Saved</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-video"></i>
+                    <span>Watch</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>Marketplace</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Feed -->
+        <main class="feed">
+            <!-- Stories -->
+            <div class="stories-container">
+                <div class="stories">
+                    <div class="story">
+                        <div class="story-avatar">+</div>
+                        Create Story
+                    </div>
+                    <div class="story">
+                        <div class="story-avatar">JD</div>
+                        John Doe
+                    </div>
+                    <div class="story">
+                        <div class="story-avatar">JS</div>
+                        Jane Smith
+                    </div>
+                    <div class="story">
+                        <div class="story-avatar">BJ</div>
+                        Bob Johnson
+                    </div>
+                    <div class="story">
+                        <div class="story-avatar">AW</div>
+                        Alice Williams
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Post -->
+            <div class="create-post">
+                <div class="create-post-input">
+                    <div class="profile-pic">AM</div>
+                    <input type="text" placeholder="What's on your mind, Alex?">
+                </div>
+                <div class="create-post-actions">
+                    <button class="action-btn">
+                        <i class="fas fa-video icon-video"></i>
+                        Live Video
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-images icon-images"></i>
+                        Photo/Video
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-smile icon-smile"></i>
+                        Feeling
+                    </button>
+                </div>
+            </div>
+
+            <!-- Posts -->
+            <div class="post-card">
+                <div class="post-header">
+                    <div class="post-author">
+                        <div class="profile-pic">JD</div>
+                        <div class="post-author-info">
+                            <h4>John Doe</h4>
+                            <div class="post-time">2 hours ago • <i class="fas fa-globe-americas"></i></div>
+                        </div>
+                    </div>
+                    <button class="nav-btn post-menu-btn" title="Post options">
+                        <i class="fas fa-ellipsis-h"></i>
+                    </button>
+                </div>
+                <div class="post-content">
+                    Just finished an amazing project! Check out my new website design 🚀 #WebDevelopment #Design
+                </div>
+                <div class="post-image">
+                    <i class="fas fa-code"></i>
+                </div>
+                <div class="post-stats">
+                    <span><i class="fas fa-thumbs-up icon-like"></i> 234 people</span>
+                    <span>45 comments • 12 shares</span>
+                </div>
+                <div class="post-actions">
+                    <button class="post-action-btn liked">
+                        <i class="fas fa-thumbs-up"></i> Like
+                    </button>
+                    <button class="post-action-btn">
+                        <i class="far fa-comment"></i> Comment
+                    </button>
+                    <button class="post-action-btn">
+                        <i class="far fa-share-square"></i> Share
+                    </button>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-header">
+                    <div class="post-author">
+                        <div class="profile-pic">JS</div>
+                        <div class="post-author-info">
+                            <h4>Jane Smith</h4>
+                            <div class="post-time">5 hours ago • <i class="fas fa-user-friends"></i></div>
+                        </div>
+                    </div>
+                    <button class="nav-btn post-menu-btn" title="Post options">
+                        <i class="fas fa-ellipsis-h"></i>
+                    </button>
+                </div>
+                <div class="post-content">
+                    Beautiful sunset today! Nature never fails to amaze me 🌅✨
+                </div>
+                <div class="post-image">
+                    <i class="fas fa-image"></i>
+                </div>
+                <div class="post-stats">
+                    <span><i class="fas fa-heart icon-heart"></i> 567 people</span>
+                    <span>89 comments • 23 shares</span>
+                </div>
+                <div class="post-actions">
+                    <button class="post-action-btn">
+                        <i class="far fa-thumbs-up"></i> Like
+                    </button>
+                    <button class="post-action-btn">
+                        <i class="far fa-comment"></i> Comment
+                    </button>
+                    <button class="post-action-btn">
+                        <i class="far fa-share-square"></i> Share
+                    </button>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="post-header">
+                    <div class="post-author">
+                        <div class="profile-pic">BJ</div>
+                        <div class="post-author-info">
+                            <h4>Bob Johnson</h4>
+                            <div class="post-time">1 day ago • <i class="fas fa-globe-americas"></i></div>
+                        </div>
+                    </div>
+                    <button class="nav-btn post-menu-btn" title="Post options">
+                        <i class="fas fa-ellipsis-h"></i>
+                    </button>
+                </div>
+                <div class="post-content">
+                    Excited to announce that I'll be speaking at TechConf 2026! See you all there! 🎤💻
+                </div>
+                <div class="post-stats">
+                    <span><i class="fas fa-thumbs-up icon-like"></i> 145 people</span>
+                    <span>28 comments • 15 shares</span>
+                </div>
+                <div class="post-actions">
+                    <button class="post-action-btn">
+                        <i class="far fa-thumbs-up"></i> Like
+                    </button>
+                    <button class="post-action-btn">
+                        <i class="far fa-comment"></i> Comment
+                    </button>
+                    <button class="post-action-btn">
+                        <i class="far fa-share-square"></i> Share
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar - Contacts -->
+        <aside class="sidebar">
+            <div class="contacts">
+                <div class="contacts-header">
+                    <span>Contacts</span>
+                    <i class="fas fa-search"></i>
+                </div>
+                <div class="contact-item">
+                    <div class="profile-pic profile-relative">
+                        JD
+                        <span class="online-badge"></span>
+                    </div>
+                    <span>John Doe</span>
+                </div>
+                <div class="contact-item">
+                    <div class="profile-pic profile-relative">
+                        JS
+                        <span class="online-badge"></span>
+                    </div>
+                    <span>Jane Smith</span>
+                </div>
+                <div class="contact-item">
+                    <div class="profile-pic">BJ</div>
+                    <span>Bob Johnson</span>
+                </div>
+                <div class="contact-item">
+                    <div class="profile-pic profile-relative">
+                        AW
+                        <span class="online-badge"></span>
+                    </div>
+                    <span>Alice Williams</span>
+                </div>
+                <div class="contact-item">
+                    <div class="profile-pic">CB</div>
+                    <span>Charlie Brown</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // Simple interaction examples
+        document.querySelectorAll('.post-action-btn').forEach(btn => {
+            if (btn.textContent.includes('Like')) {
+                btn.addEventListener('click', function() {
+                    this.classList.toggle('liked');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

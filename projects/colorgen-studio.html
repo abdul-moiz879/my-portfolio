@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColorGen Studio - Color Palette Generator</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 25%, #ffd76d 50%, #89f7fe 75%, #c471ed 100%);
+            background-size: 400% 400%;
+            animation: gradientBackground 15s ease infinite;
+            color: #212529;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBackground {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid;
+            border-image: linear-gradient(90deg, #ff0080, #ff8c00, #ffed00, #00ff00, #00bfff, #8b00ff) 1;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ff0080 0%, #ff8c00 20%, #ffed00 40%, #00ff00 60%, #00bfff 80%, #8b00ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbow 3s linear infinite;
+            background-size: 200% 100%;
+        }
+
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.625rem 1.5rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff0080, #ff8c00, #ffed00, #00ff00, #00bfff, #8b00ff);
+            background-size: 400% 400%;
+            color: white;
+            animation: gradientShift 5s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 0, 128, 0.5);
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 2px solid #dee2e6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .controls {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border: 2px solid;
+            border-image: linear-gradient(135deg, #ff0080, #ff8c00, #ffed00, #00ff00, #00bfff, #8b00ff) 1;
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .control-group select,
+        .control-group input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .color-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .color-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(255,0,128,0.3), 0 0 20px rgba(0,191,255,0.2);
+        }
+
+        .color-display {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            position: relative;
+        }
+
+        .color-info {
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .color-hex {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .color-rgb {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+
+        .copy-btn {
+            background: #f8f9fa;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            transition: 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #e9ecef;
+        }
+
+        .section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #212529;
+        }
+
+        .gradient-preview {
+            height: 150px;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .accessibility-check {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .contrast-card {
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid #dee2e6;
+        }
+
+        .base-color-input {
+            width: 100%;
+            height: 50px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .brightness-slider {
+            width: 100%;
+            margin-top: 0.75rem;
+        }
+
+        .contrast-preview {
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .contrast-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+
+        .pass { color: #198754; }
+        .fail { color: #dc3545; }
+
+        .export-options {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .color-palette {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-palette"></i> ColorGen Studio
+        </div>
+        <div class="nav-buttons">
+            <button class="btn btn-secondary" onclick="randomizePalette()">
+                <i class="fas fa-random"></i> Random
+            </button>
+            <button class="btn btn-primary" onclick="exportPalette()">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Controls -->
+        <div class="controls">
+            <div class="control-grid">
+                <div class="control-group">
+                    <label>Color Scheme</label>
+                    <select id="colorScheme" onchange="generatePalette()" title="Select color scheme">
+                        <option value="complementary">Complementary</option>
+                        <option value="analogous">Analogous</option>
+                        <option value="triadic">Triadic</option>
+                        <option value="monochromatic">Monochromatic</option>
+                        <option value="split-complementary">Split Complementary</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Base Color</label>
+                    <input type="color" id="baseColor" value="#667eea" onchange="generatePalette()" class="base-color-input" title="Select base color">
+                </div>
+                <div class="control-group">
+                    <label>Number of Colors</label>
+                    <input type="number" id="colorCount" value="5" min="3" max="10" onchange="generatePalette()" title="Number of colors in palette">
+                </div>
+                <div class="control-group">
+                    <label>Brightness</label>
+                    <input type="range" id="brightness" min="0" max="100" value="50" onchange="generatePalette()" class="brightness-slider" title="Adjust brightness">
+                </div>
+            </div>
+        </div>
+
+        <!-- Color Palette -->
+        <div class="color-palette" id="colorPalette">
+            <!-- Generated dynamically -->
+        </div>
+
+        <!-- Gradient Preview -->
+        <div class="section">
+            <h2 class="section-title">Gradient Preview</h2>
+            <div class="gradient-preview" id="gradientPreview">
+                Click any color to see gradients
+            </div>
+            <div class="export-options">
+                <button class="btn btn-secondary" onclick="copyGradient('linear')">
+                    Copy Linear Gradient
+                </button>
+                <button class="btn btn-secondary" onclick="copyGradient('radial')">
+                    Copy Radial Gradient
+                </button>
+            </div>
+        </div>
+
+        <!-- Accessibility Check -->
+        <div class="section">
+            <h2 class="section-title">Accessibility Checker</h2>
+            <div class="accessibility-check" id="accessibilityCheck">
+                <!-- Generated dynamically -->
+            </div>
+        </div>
+
+        <!-- Export Options -->
+        <div class="section">
+            <h2 class="section-title">Export Options</h2>
+            <div class="export-options">
+                <button class="btn btn-secondary" onclick="exportFormat('css')">
+                    <i class="fab fa-css3-alt"></i> Export as CSS
+                </button>
+                <button class="btn btn-secondary" onclick="exportFormat('scss')">
+                    <i class="fab fa-sass"></i> Export as SCSS
+                </button>
+                <button class="btn btn-secondary" onclick="exportFormat('json')">
+                    <i class="fas fa-code"></i> Export as JSON
+                </button>
+                <button class="btn btn-secondary" onclick="exportFormat('png')">
+                    <i class="far fa-image"></i> Export as Image
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPalette = [];
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function rgbToHex(r, g, b) {
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        function generatePalette() {
+            const baseColor = document.getElementById('baseColor').value;
+            const count = parseInt(document.getElementById('colorCount').value);
+            const scheme = document.getElementById('colorScheme').value;
+            
+            currentPalette = [];
+            
+            for (let i = 0; i < count; i++) {
+                const hue = (parseInt(baseColor.slice(1), 16) + (i * 360 / count)) % 360;
+                const saturation = 70 + (i * 5);
+                const lightness = 50 + (i * 5);
+                const color = hslToHex(hue, saturation, lightness);
+                currentPalette.push(color);
+            }
+            
+            renderPalette();
+            renderAccessibility();
+        }
+
+        function hslToHex(h, s, l) {
+            l /= 100;
+            const a = s * Math.min(l, 1 - l) / 100;
+            const f = n => {
+                const k = (n + h / 30) % 12;
+                const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+                return Math.round(255 * color).toString(16).padStart(2, '0');
+            };
+            return `#${f(0)}${f(8)}${f(4)}`;
+        }
+
+        function renderPalette() {
+            const paletteContainer = document.getElementById('colorPalette');
+            paletteContainer.innerHTML = currentPalette.map((color, index) => {
+                const rgb = hexToRgb(color);
+                return `
+                    <div class="color-card" onclick="selectColor('${color}')">
+                        <div class="color-display" style="background: ${color};">
+                            <i class="fas fa-check" style="opacity: 0;"></i>
+                        </div>
+                        <div class="color-info">
+                            <div class="color-hex">${color.toUpperCase()}</div>
+                            <div class="color-rgb">RGB(${rgb.r}, ${rgb.g}, ${rgb.b})</div>
+                            <button class="copy-btn" onclick="copyColor(event, '${color}')">
+                                <i class="far fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAccessibility() {
+            const container = document.getElementById('accessibilityCheck');
+            const combinations = [
+                { bg: currentPalette[0], fg: '#FFFFFF', label: 'Primary on White' },
+                { bg: currentPalette[0], fg: '#000000', label: 'Primary on Black' },
+                { bg: currentPalette[1], fg: '#FFFFFF', label: 'Secondary on White' }
+            ];
+            
+            container.innerHTML = combinations.map(combo => {
+                const ratio = calculateContrast(combo.bg, combo.fg);
+                const passAA = ratio >= 4.5;
+                const passAAA = ratio >= 7;
+                
+                return `
+                    <div class="contrast-card">
+                        <div class="contrast-preview" style="background: ${combo.bg}; color: ${combo.fg};">
+                            ${combo.label}
+                        </div>
+                        <div class="contrast-score">
+                            <span>Contrast Ratio:</span>
+                            <strong>${ratio.toFixed(2)}:1</strong>
+                        </div>
+                        <div class="contrast-score">
+                            <span>WCAG AA:</span>
+                            <strong class="${passAA ? 'pass' : 'fail'}">${passAA ? 'PASS' : 'FAIL'}</strong>
+                        </div>
+                        <div class="contrast-score">
+                            <span>WCAG AAA:</span>
+                            <strong class="${passAAA ? 'pass' : 'fail'}">${passAAA ? 'PASS' : 'FAIL'}</strong>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function calculateContrast(color1, color2) {
+            const lum1 = getLuminance(color1);
+            const lum2 = getLuminance(color2);
+            const brightest = Math.max(lum1, lum2);
+            const darkest = Math.min(lum1, lum2);
+            return (brightest + 0.05) / (darkest + 0.05);
+        }
+
+        function getLuminance(color) {
+            const rgb = hexToRgb(color);
+            const [r, g, b] = [rgb.r, rgb.g, rgb.b].map(val => {
+                val /= 255;
+                return val <= 0.03928 ? val / 12.92 : Math.pow((val + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        }
+
+        function selectColor(color) {
+            const gradient = document.getElementById('gradientPreview');
+            const nextColor = currentPalette[(currentPalette.indexOf(color) + 1) % currentPalette.length];
+            gradient.style.background = `linear-gradient(135deg, ${color} 0%, ${nextColor} 100%)`;
+            gradient.textContent = `${color} → ${nextColor}`;
+        }
+
+        function copyColor(event, color) {
+            event.stopPropagation();
+            navigator.clipboard.writeText(color);
+            alert(`Copied ${color} to clipboard!`);
+        }
+
+        function randomizePalette() {
+            const randomColor = '#' + Math.floor(Math.random()*16777215).toString(16);
+            document.getElementById('baseColor').value = randomColor;
+            generatePalette();
+        }
+
+        function exportFormat(format) {
+            alert(`Exporting palette as ${format.toUpperCase()}...`);
+        }
+
+        function exportPalette() {
+            const css = currentPalette.map((color, i) => `--color-${i + 1}: ${color};`).join('\n');
+            alert('Palette exported! CSS:\n\n' + css);
+        }
+
+        function copyGradient(type) {
+            const gradient = type === 'linear' 
+                ? `linear-gradient(135deg, ${currentPalette[0]}, ${currentPalette[1]})`
+                : `radial-gradient(circle, ${currentPalette[0]}, ${currentPalette[1]})`;
+            navigator.clipboard.writeText(gradient);
+            alert('Gradient copied to clipboard!');
+        }
+
+        // Initialize
+        generatePalette();
+    </script>
+</body>
+</html>
